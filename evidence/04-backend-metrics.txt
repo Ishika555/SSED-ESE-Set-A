@@ -1,0 +1,14 @@
+$ curl http://localhost:30080/metrics | grep http_requests_total
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/metrics",status_code="200"} 5
+http_requests_total{method="GET",route="/health",status_code="200"} 9
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 17
+http_requests_total{method="GET",route="/api/books",status_code="200"} 21
+http_requests_total{method="GET",route="/api/does-not-exist",status_code="404"} 1
+
+$ curl http://localhost:30080/metrics | grep process_ (first lines)
+process_cpu_seconds_total 0.481122
+process_start_time_seconds 1797577265
+process_resident_memory_bytes 64413696
+nodejs_heap_size_used_bytes 10896392

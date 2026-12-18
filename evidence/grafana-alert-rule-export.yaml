@@ -1,0 +1,58 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: online-bookstore
+      folder: Online Bookstore
+      interval: 30s
+      rules:
+        - uid: bookstore-http-5xx-rate
+          title: Bookstore backend HTTP 5xx error rate above 5%
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: |-
+                    (
+                      (sum(rate(http_requests_total{namespace="bookstore", status_code=~"5..", route!~"/health|/metrics"}[1m])) or vector(0))
+                      /
+                      clamp_min(sum(rate(http_requests_total{namespace="bookstore", route!~"/health|/metrics"}[1m])), 0.001)
+                    ) * 100
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: sum(rate(http_requests_total{namespace="bookstore", route!~"/health|/metrics"}[1m])) or vector(0)
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: B
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                expression: $A > 5 && $B > 0.1
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: math
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: More than 5% of /api requests to the bookstore backend returned HTTP 5xx for 2 consecutive minutes, with at least 0.1 req/s of traffic. Check backend logs and the postgres Pod.
+            summary: Backend 5xx error rate is {{ printf "%.1f" $values.A.Value }}% at {{ printf "%.2f" $values.B.Value }} req/s
+          labels:
+            service: bookstore-backend
+            severity: critical
+          isPaused: false

@@ -1,0 +1,25 @@
+Alert test timeline (UTC)
+07:04:12  baseline: postgres replicas=1, traffic-generator running
+07:04:12  $ kubectl -n bookstore scale deploy/postgres --replicas=0
+deployment.apps/postgres scaled
+07:04:23  curl /api/books -> HTTP 500; curl POST /api/orders -> HTTP 201
+NAME                                 READY   STATUS    RESTARTS   AGE
+backend-6b94f754f7-4fgl8             1/1     Running   0          3m19s
+backend-6b94f754f7-xb89k             1/1     Running   0          3m38s
+frontend-b76dbb847-49xm9             1/1     Running   0          7m40s
+frontend-b76dbb847-lwg4p             1/1     Running   0          7m40s
+traffic-generator-687d9c4999-b6kls   1/1     Running   0          3m7s
+          grafana rule state: 07:05:24 inactive ok [('Normal', '2026-12-18T07:00:10')]
+          grafana rule state: 07:05:44 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:06:04 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:06:24 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:06:44 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:07:05 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:07:25 pending ok [('Pending', '2026-12-18T07:05:40')]
+          grafana rule state: 07:07:45 firing ok [('Alerting', '2026-12-18T07:07:40')]
+07:08:42  $ kubectl -n bookstore scale deploy/postgres --replicas=1
+deployment.apps/postgres scaled
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
+07:08:58  curl /api/books -> HTTP 200  (data still there: 2 books, PVC persisted)
+07:09:43  grafana rule state: inactive (Normal) — alert resolved after the database came back

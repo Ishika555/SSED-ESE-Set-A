@@ -1,0 +1,5 @@
+bookstore-backend http://10.244.0.27:3000/metrics UP
+bookstore-backend http://10.244.0.28:3000/metrics UP
+kube-state-metrics http://kube-state-metrics.monitoring.svc:8080/metrics UP
+kubernetes-cadvisor https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor UP
+prometheus http://localhost:9090/metrics UP

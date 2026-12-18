@@ -1,0 +1,37 @@
+$ curl http://localhost:30080/health   (frontend nginx)
+{"status":"ok"}
+
+$ kubectl -n bookstore exec deploy/backend -- wget -qO- http://127.0.0.1:3000/health   (backend)
+Defaulted container "backend" out of: backend, wait-for-postgres (init)
+{"status":"ok"}
+
+$ curl http://localhost:30080/api/books   (NodePort)
+[
+    {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T06:57:04.578Z"
+    },
+    {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T06:57:04.578Z"
+    }
+]
+
+$ curl http://localhost/api/books   (Ingress)
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T06:57:04.578Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T06:57:04.578Z"}]
+HTTP 200
+
+$ curl -X POST http://localhost:30080/api/orders -d '{"bookIds":[1,2]}'
+{"message":"Demo order accepted","bookIds":[1,2],"orderId":"ORD-1797577315241"}
+HTTP 201
+
+$ kubectl -n bookstore exec deploy/backend -- printenv DB_HOST DATABASE_URL (password masked)
+Defaulted container "backend" out of: backend, wait-for-postgres (init)
+DB_HOST=postgres
+DATABASE_URL=postgresql://bookstore:*****@postgres:5432/bookstore

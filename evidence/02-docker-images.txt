@@ -1,0 +1,18 @@
+$ docker images | grep 1sh1ka
+REPOSITORY                                 TAG       IMAGE ID       SIZE
+1sh1ka/bookstore-backend                   1.0.1     0a9f567ed1bf   206MB
+1sh1ka/bookstore-backend                   latest    0a9f567ed1bf   206MB
+1sh1ka/bookstore-frontend                  1.0.0     4b0ee4111a18   76.1MB
+1sh1ka/bookstore-frontend                  latest    4b0ee4111a18   76.1MB
+1sh1ka/bookstore-backend                   1.0.0     62642f6e795f   206MB
+
+Docker Hub repositories:
+  https://hub.docker.com/r/1sh1ka/bookstore-frontend
+  https://hub.docker.com/r/1sh1ka/bookstore-backend
+
+$ curl https://hub.docker.com/v2/repositories/1sh1ka/<repo>/tags
+  1sh1ka/bookstore-frontend:latest 2026-12-18T06:54:53.154883Z 21.9 MB compressed
+  1sh1ka/bookstore-frontend:1.0.0 2026-12-18T06:54:39.918068Z 21.9 MB compressed
+  1sh1ka/bookstore-backend:latest 2026-12-18T07:00:43.846428Z 51.1 MB compressed
+  1sh1ka/bookstore-backend:1.0.1 2026-12-18T07:00:38.872459Z 51.1 MB compressed
+  1sh1ka/bookstore-backend:1.0.0 2026-12-18T06:54:33.11668Z 51.1 MB compressed
