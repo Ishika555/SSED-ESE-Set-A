@@ -7,7 +7,7 @@
 | **Fork** | https://github.com/Ishika555/SSED-ESE-Set-A (branch `ese-set-a-solution`) |
 | **Question paper** | [docs/QUESTION.md](docs/QUESTION.md) |
 | **Pull request** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 |
-| **Full report with screenshots** | [docs/REPORT.md](docs/REPORT.md) · [Word](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.docx) · [PDF](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.pdf) |
+| **Full report with screenshots** | [docs/REPORT.md](docs/REPORT.md) · [Word](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.docx) · [PDF](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.pdf) · [Short PDF (key screenshots)](docs/ESE-Set-A-Key-Screenshots-Ishika-Sharma-202401100300129.pdf) |
 
 React (Vite) frontend → Node.js/Express API → PostgreSQL, containerised, deployed to a
 **kind** Kubernetes cluster, monitored with **Prometheus + kube-state-metrics + Grafana**,

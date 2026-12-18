@@ -137,7 +137,21 @@ def build_markdown():
     (DOCS / "REPORT.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
 
 
-def build_docx():
+# Shorter submission copy: only the most important screenshot per requirement.
+KEY = {
+    "q1-01-docker-images.png", "q1-01b-dockerhub-backend.png", "q1-02-pods-services.png",
+    "q1-03-pvc-config-secret-ingress.png", "q1-04-probes-resources.png", "q1-05-api-tests.png",
+    "q1-07-frontend-catalogue.png", "q1-08-frontend-order-success.png", "q1-06-pvc-persistence.png",
+    "q2-01-backend-metrics-endpoint.png", "q2-02-prometheus-targets-up.png",
+    "q2-03a-promql-all-queries-table-1.png", "q2-03a-promql-all-queries-table-2.png",
+    "q2-06b-grafana-dashboard-full.png", "q2-07b-alert-rule-query-conditions.png",
+    "q2-08b-alert-firing.png", "q2-08c-alert-state-history.png", "q2-08d-alert-resolved-history.png",
+    "q3-01-pull-request.png",
+}
+KEY_DOCX = DOCS / f"ESE-Set-A-Key-Screenshots-{NAME.replace(' ', '-')}-{REG}.docx"
+
+
+def build_docx(out=DOCX, key_only=False):
     doc = Document()
     sec = doc.sections[0]
     sec.left_margin = sec.right_margin = Inches(0.7)
@@ -165,15 +179,17 @@ def build_docx():
             else:
                 doc.add_paragraph(para)
         for f, cap in shots:
+            if key_only and f not in KEY:
+                continue
             fig += 1
             p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.add_run().add_picture(str(DOCS / "screenshots" / f), width=Inches(6.9))
             c = doc.add_paragraph(); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
             rr = c.add_run(f"Figure {fig}: {cap}"); rr.italic = True; rr.font.size = Pt(9)
-    doc.save(DOCX)
-    return DOCX
+    doc.save(out)
+    return out
 
 
 if __name__ == "__main__":
     build_markdown()
-    print("wrote", DOCS / "REPORT.md", "and", build_docx())
+    print("wrote", DOCS / "REPORT.md", build_docx(), build_docx(KEY_DOCX, key_only=True))
