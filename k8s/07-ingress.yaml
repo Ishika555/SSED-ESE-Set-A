@@ -1,0 +1,25 @@
+# Requires an Ingress controller (ingress-nginx). Host-less rule so the app is served on
+# whatever address reaches the controller, e.g. http://localhost:8081 via port-forward,
+# plus the friendly host bookstore.local (add "127.0.0.1 bookstore.local" to hosts).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+  labels: { app.kubernetes.io/part-of: online-bookstore }
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 80 } }
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 80 } }

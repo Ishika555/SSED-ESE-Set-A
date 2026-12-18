@@ -1,0 +1,18 @@
+# Non-sensitive configuration shared by the backend and frontend.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+  labels: { app.kubernetes.io/part-of: online-bookstore }
+data:
+  # Kubernetes Service DNS name of PostgreSQL (<service>.<namespace>.svc.cluster.local)
+  DB_HOST: postgres.bookstore.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  # Backend HTTP port
+  PORT: "3000"
+  # Used by the frontend nginx /api reverse proxy
+  BACKEND_URL: http://backend.bookstore.svc.cluster.local:3000
+  # Enables GET /api/fault (controlled 5xx generator for the alert demo, Q2 Part C)
+  ENABLE_FAULT_INJECTION: "true"

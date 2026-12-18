@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: bookstore
+  labels: { app: postgres, app.kubernetes.io/part-of: online-bookstore }
+spec:
+  accessModes: [ReadWriteOnce]
+  # Omit storageClassName to use the cluster default (kind: "standard" / local-path)
+  resources:
+    requests:
+      storage: 1Gi
