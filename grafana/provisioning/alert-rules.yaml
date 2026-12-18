@@ -1,0 +1,55 @@
+# Grafana-managed alert rule: backend HTTP 5xx error rate > 5% for 2 minutes.
+#
+# A = 5xx share of real API traffic, in percent (probe and scrape routes
+#     /health and /metrics are excluded, so they cannot dilute the ratio).
+# B = real API request rate in requests/second.
+# C = A > 5 AND B > 0.1  -> fires only with at least ~6 requests/minute.
+#     This is the minimum-traffic guard: one failed request out of two at
+#     night would be "50%" but is not an incident, and no traffic is never
+#     treated as an error.
+# for: 2m -> condition must hold on every evaluation for 2 consecutive minutes.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: online-bookstore
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-http-5xx-rate
+        title: Bookstore backend HTTP 5xx error rate above 5%
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: bookstore-backend
+        annotations:
+          summary: Backend 5xx error rate is {{ printf "%.1f" $values.A.Value }}% at {{ printf "%.2f" $values.B.Value }} req/s
+          description: More than 5% of /api requests to the bookstore backend returned HTTP 5xx for 2 consecutive minutes, with at least 0.1 req/s of traffic. Check backend logs and the postgres Pod.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                (
+                  (sum(rate(http_requests_total{namespace="bookstore", status_code=~"5..", route!~"/health|/metrics"}[1m])) or vector(0))
+                  /
+                  clamp_min(sum(rate(http_requests_total{namespace="bookstore", route!~"/health|/metrics"}[1m])), 0.001)
+                ) * 100
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              instant: true
+              expr: sum(rate(http_requests_total{namespace="bookstore", route!~"/health|/metrics"}[1m])) or vector(0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              expression: $A > 5 && $B > 0.1

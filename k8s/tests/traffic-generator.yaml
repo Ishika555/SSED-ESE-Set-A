@@ -1,0 +1,38 @@
+# Test traffic for the dashboard and the alert demo (not part of the app).
+# ~2 requests/second through the frontend nginx -> backend path:
+# list books, place a demo order, and hit one unknown route (404).
+#   kubectl apply  -f k8s/tests/traffic-generator.yaml
+#   kubectl delete -f k8s/tests/traffic-generator.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic-generator
+  namespace: bookstore
+  labels:
+    app: traffic-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traffic-generator
+  template:
+    metadata:
+      labels:
+        app: traffic-generator
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                curl -s -o /dev/null http://frontend/api/books
+                curl -s -o /dev/null -X POST -H 'Content-Type: application/json' -d '{"bookIds":[1]}' http://frontend/api/orders
+                i=$((i+1)); [ $((i % 10)) -eq 0 ] && curl -s -o /dev/null http://frontend/api/does-not-exist
+                sleep 1
+              done
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 32Mi }
