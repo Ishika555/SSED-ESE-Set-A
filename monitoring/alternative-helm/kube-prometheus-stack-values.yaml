@@ -1,0 +1,108 @@
+# ALTERNATIVE (heavier) setup, not used for the final deployment on the 4-CPU laptop:
+# helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#   -n monitoring --create-namespace -f monitoring/kube-prometheus-stack-values.yaml
+# Trimmed for a laptop-sized kind cluster.
+alertmanager:
+  enabled: false            # alerting is done with Grafana alert rules (Q2 Part C)
+
+kubeEtcd: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 768Mi }
+    # Scrape the bookstore backend Service (same job as prometheus/prometheus.yml)
+    additionalScrapeConfigs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        scrape_interval: 15s
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names: [bookstore]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            regex: backend
+            action: keep
+          - source_labels: [__meta_kubernetes_endpoint_port_name]
+            regex: http
+            action: keep
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service
+
+prometheusOperator:
+  admissionWebhooks: { enabled: false }   # skip cert-gen Job on a single-node lab cluster
+  tls: { enabled: false }
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { memory: 192Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { memory: 96Mi }
+
+grafana:
+  adminUser: admin
+  adminPassword: bookstore-admin     # demo only
+  defaultDashboardsEnabled: false    # keep only the bookstore dashboard
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  grafana.ini:
+    unified_alerting:
+      enabled: true
+      min_interval: 10s
+  # File-based provisioning (no sidecar containers => ~250 MB less memory on a laptop cluster)
+  sidecar:
+    dashboards: { enabled: false }
+    datasources: { enabled: false }
+    alerts: { enabled: false }
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          access: proxy
+          url: http://monitoring-kube-prometheus-prometheus.monitoring.svc:9090
+          isDefault: true
+          jsonData: { timeInterval: 15s }
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: online-bookstore
+          orgId: 1
+          folder: Online Bookstore
+          type: file
+          disableDeletion: false
+          allowUiUpdates: true
+          options: { path: /var/lib/grafana/dashboards/online-bookstore }
+  # ConfigMap bookstore-grafana-dashboard (monitoring/grafana-dashboard-configmap.yaml)
+  dashboardsConfigMaps:
+    online-bookstore: bookstore-grafana-dashboard
+  # ConfigMap bookstore-grafana-alerts (monitoring/grafana-alert-rules-configmap.yaml)
+  extraConfigmapMounts:
+    - name: bookstore-alert-rules
+      configMap: bookstore-grafana-alerts
+      mountPath: /etc/grafana/provisioning/alerting/bookstore-alert-rules.yaml
+      subPath: bookstore-alert-rules.yaml
+      readOnly: true

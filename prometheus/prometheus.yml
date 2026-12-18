@@ -1,0 +1,61 @@
+# Prometheus configuration for the Online Bookstore (mounted from ConfigMap "prometheus-config"
+# in Namespace "monitoring" — see monitoring/02-prometheus.yaml).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: kind-ssed
+
+scrape_configs:
+  # 1) Online Bookstore backend — discover the endpoints of Service "backend" in Namespace
+  #    "bookstore" and scrape every ready backend Pod on GET /metrics (port name "http").
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [bookstore]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: backend
+        action: keep
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        regex: http
+        action: keep
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+      - source_labels: [__meta_kubernetes_service_name]
+        target_label: service
+
+  # 2) Container metrics (container_cpu_usage_seconds_total, memory, ...) from the kubelet's
+  #    embedded cAdvisor on every node.
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      insecure_skip_verify: true      # kind kubelet serving cert is self-signed
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: node
+    metric_relabel_configs:
+      # keep only what the dashboards use, to keep the TSDB small
+      - source_labels: [__name__]
+        regex: container_(cpu_usage_seconds_total|memory_working_set_bytes)
+        action: keep
+
+  # 3) kube-state-metrics — Pod readiness / Deployment availability.
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: [kube-state-metrics.monitoring.svc:8080]
+
+  # 4) Prometheus itself.
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]

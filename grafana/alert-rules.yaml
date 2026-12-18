@@ -1,0 +1,53 @@
+# Grafana-managed alert rule (file provisioning format, apiVersion 1).
+# Loaded by the Grafana sidecar from ConfigMap "bookstore-grafana-alerts" (label grafana_alert=1).
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-backend
+    folder: Online Bookstore
+    interval: 1m                 # evaluation interval
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore backend HTTP 5xx error rate above 5%
+        condition: C
+        for: 2m                  # must be true on consecutive evaluations for 2 minutes
+        noDataState: OK          # no traffic at all => not an incident
+        execErrState: Error
+        labels:
+          severity: critical
+          team: bookstore
+          service: bookstore-backend
+        annotations:
+          summary: "High HTTP 5xx error rate on the Online Bookstore backend"
+          description: >-
+            {{ printf "%.1f" $values.A.Value }}% of backend requests returned HTTP 5xx over the last
+            5 minutes (traffic {{ printf "%.2f" $values.B.Value }} req/s). Threshold is 5% for 2 minutes.
+          runbook_url: https://github.com/Ishika555/SSED-ESE-Set-A/blob/main/README.md#q2-part-c--alerting
+        data:
+          # A — 5xx error rate in percent
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: >-
+                (sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[5m])) or vector(0))
+                / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[5m])), 0.001) * 100
+          # B — total request rate (minimum-traffic guard)
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              instant: true
+              range: false
+              expr: sum(rate(http_requests_total{job="bookstore-backend"}[5m]))
+          # C — fire only if error rate > 5% AND traffic > 0.1 req/s (6 req/min)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              expression: ($A > 5) && ($B > 0.1)
