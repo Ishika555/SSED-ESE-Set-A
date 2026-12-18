@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bookstore
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # The API exits if PostgreSQL is unreachable at startup, so wait for the
+      # "postgres" Service first instead of crash-looping.
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h \"$DB_HOST\" -p \"$DB_PORT\"; do echo waiting for postgres; sleep 2; done"]
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_HOST }
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_PORT }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+      containers:
+        - name: backend
+          image: docker.io/1sh1ka/bookstore-backend:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: PORT }
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: NODE_ENV }
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_HOST }
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_PORT }
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: POSTGRES_DB }
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef: { name: bookstore-db-secret, key: POSTGRES_USER }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: bookstore-db-secret, key: POSTGRES_PASSWORD }
+            # Built from the variables above; host = "postgres" Service DNS.
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(POSTGRES_DB)
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits:   { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+---
+# ClusterIP Service: reachable only inside the cluster as backend:3000.
+# Prometheus discovers it through the "metrics: enabled" label.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: bookstore
+  labels:
+    app: backend
+    metrics: enabled
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

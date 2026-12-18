@@ -1,0 +1,20 @@
+# ingress-nginx on kind listens on host port 80, so this serves
+# http://localhost/ and http://bookstore.local/ (after an /etc/hosts entry).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port: { name: http }

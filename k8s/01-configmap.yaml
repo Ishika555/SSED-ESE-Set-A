@@ -1,0 +1,14 @@
+# Non-sensitive configuration shared by backend and PostgreSQL.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+data:
+  DB_HOST: postgres            # Kubernetes Service DNS name of PostgreSQL
+  DB_PORT: "5432"
+  POSTGRES_DB: bookstore
+  PORT: "3000"                 # backend listen port
+  NODE_ENV: production

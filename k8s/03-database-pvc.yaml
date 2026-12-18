@@ -1,0 +1,15 @@
+# Persistent storage for PostgreSQL. kind ships the "standard" StorageClass
+# (rancher local-path provisioner), so this PVC is bound dynamically.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: bookstore
+  labels:
+    app: postgres
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
