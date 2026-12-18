@@ -1,0 +1,33 @@
+# Local run without Kubernetes:  cp .env.example .env && docker compose up --build
+# App: http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bookstore}
+      POSTGRES_USER: ${POSTGRES_USER:-bookstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    image: 1sh1ka/bookstore-backend:1.0.1
+    environment:
+      PORT: ${PORT:-3000}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://bookstore:change-me@db:5432/bookstore}
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    image: 1sh1ka/bookstore-frontend:1.0.0
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+volumes:
+  db-data:

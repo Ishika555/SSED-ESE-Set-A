@@ -7,14 +7,14 @@ function App() {
   const [message, setMessage] = useState('Loading catalogue...');
   async function load() {
     try {
-      const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/books`);
+      const r = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/books`);
       if (!r.ok) throw new Error('API unavailable');
       setBooks(await r.json()); setMessage('');
     } catch { setMessage('Could not load books. Check that the backend is running.'); }
   }
   useEffect(() => { load(); }, []);
   async function order(book) {
-    const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/orders`, {
+    const r = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/orders`, {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({bookIds:[book.id]})
     });
