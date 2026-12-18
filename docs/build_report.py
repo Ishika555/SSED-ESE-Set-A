@@ -102,12 +102,14 @@ SECTIONS = [
      "incident. The 2-minute pending period ignores short spikes.\n"
      "Controlled test: with ENABLE_FAULT_INJECTION=true, scripts/traffic.sh fault sent HTTP 500/503 responses "
      "via /api/fault alongside normal traffic. The alert went Normal, then Pending at 12:14:50 (A = 5.0%), "
-     "then Alerting at 12:16:51 (A = 12.4%), with the error rate peaking at 17.5%.",
+     "then Alerting at 12:16:51 (A = 12.4%), with the error rate peaking at 17.5%. "
+     "After the fault traffic stopped, it returned to Normal at 12:30:50.",
      [("q2-07a-alert-rule-normal.png", "Alert rule provisioned, state Normal, evaluation every 1m"),
       ("q2-07b-alert-rule-query-conditions.png", "Alert queries A (error %), B (traffic) and condition C, state Normal"),
       ("q2-08a-alert-pending.png", "During fault injection: error rate 8.6%, state Pending"),
       ("q2-08b-alert-firing.png", "After 2 consecutive minutes above 5%: state Firing (15.2%)"),
       ("q2-08c-alert-state-history.png", "State history: Pending 12:14:50, then Alerting 12:16:51"),
+      ("q2-08d-alert-resolved-history.png", "After fault traffic stopped: back to Normal at 12:30:50 (A = 0%, B = 1.76 req/s)"),
       ("q2-09-dashboard-during-5xx-incident.png", "Dashboard during the incident: 5xx rate 17.5%, with 500/503 visible")]),
     ("9. Final state and notes",
      "The node in this lab is a single kind node with 4 CPUs and 3.7 GB RAM, shared with another project. "
@@ -116,6 +118,11 @@ SECTIONS = [
      "11:48–11:55 come from that overload period, not from application failures. "
      "The full reproduction steps are in README.md.",
      [("q2-10-final-cluster-state.png", "Final state of the bookstore and monitoring namespaces")]),
+    ("10. Submission: pull request",
+     "The commits were pushed to branch ese-set-a-solution of the fork. A pull request was opened to the "
+     "instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 . Its description has the "
+     "name, roll number, deployment details, application URL and task summary.",
+     [("q3-01-pull-request.png", "Pull request #262 from Ishika555:ese-set-a-solution into atindeRR:main")]),
 ]
 
 

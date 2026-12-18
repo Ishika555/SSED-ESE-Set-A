@@ -154,7 +154,7 @@ Rule "Bookstore backend HTTP 5xx error rate above 5%" is evaluated every 1m with
 
 False alerts are avoided in four ways. The B > 0.1 req/s minimum-traffic guard ignores quiet periods. clamp_min prevents division by zero. noDataState is OK, so an idle system is not an incident. The 2-minute pending period ignores short spikes.
 
-Controlled test: with ENABLE_FAULT_INJECTION=true, scripts/traffic.sh fault sent HTTP 500/503 responses via /api/fault alongside normal traffic. The alert went Normal, then Pending at 12:14:50 (A = 5.0%), then Alerting at 12:16:51 (A = 12.4%), with the error rate peaking at 17.5%.
+Controlled test: with ENABLE_FAULT_INJECTION=true, scripts/traffic.sh fault sent HTTP 500/503 responses via /api/fault alongside normal traffic. The alert went Normal, then Pending at 12:14:50 (A = 5.0%), then Alerting at 12:16:51 (A = 12.4%), with the error rate peaking at 17.5%. After the fault traffic stopped, it returned to Normal at 12:30:50.
 
 **Alert rule provisioned, state Normal, evaluation every 1m**
 
@@ -176,6 +176,10 @@ Controlled test: with ENABLE_FAULT_INJECTION=true, scripts/traffic.sh fault sent
 
 ![State history: Pending 12:14:50, then Alerting 12:16:51](screenshots/q2-08c-alert-state-history.png)
 
+**After fault traffic stopped: back to Normal at 12:30:50 (A = 0%, B = 1.76 req/s)**
+
+![After fault traffic stopped: back to Normal at 12:30:50 (A = 0%, B = 1.76 req/s)](screenshots/q2-08d-alert-resolved-history.png)
+
 **Dashboard during the incident: 5xx rate 17.5%, with 500/503 visible**
 
 ![Dashboard during the incident: 5xx rate 17.5%, with 500/503 visible](screenshots/q2-09-dashboard-during-5xx-incident.png)
@@ -187,3 +191,11 @@ The node in this lab is a single kind node with 4 CPUs and 3.7 GB RAM, shared wi
 **Final state of the bookstore and monitoring namespaces**
 
 ![Final state of the bookstore and monitoring namespaces](screenshots/q2-10-final-cluster-state.png)
+
+## 10. Submission: pull request
+
+The commits were pushed to branch ese-set-a-solution of the fork. A pull request was opened to the instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 . Its description has the name, roll number, deployment details, application URL and task summary.
+
+**Pull request #262 from Ishika555:ese-set-a-solution into atindeRR:main**
+
+![Pull request #262 from Ishika555:ese-set-a-solution into atindeRR:main](screenshots/q3-01-pull-request.png)

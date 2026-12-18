@@ -6,6 +6,7 @@
 | **Registration / Roll No.** | 202401100300129 |
 | **Fork** | https://github.com/Ishika555/SSED-ESE-Set-A (branch `ese-set-a-solution`) |
 | **Question paper** | [docs/QUESTION.md](docs/QUESTION.md) |
+| **Pull request** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 |
 | **Full report with screenshots** | [docs/REPORT.md](docs/REPORT.md) · [Word](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.docx) · [PDF](docs/ESE-Set-A-Report-Ishika-Sharma-202401100300129.pdf) |
 
 React (Vite) frontend → Node.js/Express API → PostgreSQL, containerised, deployed to a
@@ -186,6 +187,7 @@ Provisioned from [`grafana/online-bookstore-dashboard.json`](grafana/online-book
 | before 12:14 | Normal | 0 | ≈1.7 |
 | 12:14:50 | **Pending** | 5.00 | 1.96 |
 | 12:16:51 | **Alerting (Firing)** | 12.43 | 2.41 |
+| 12:30:50 | **Normal (resolved)** after the fault traffic stopped | 0.00 | 1.76 |
 | during incident | Firing | up to 17.5 | ≈2.7 |
 
 No external notification channel is configured, which the paper says is not required; the firing state is visible in Grafana Alerting.
