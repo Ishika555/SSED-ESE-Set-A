@@ -22,7 +22,7 @@ groups:
           description: >-
             {{ printf "%.1f" $values.A.Value }}% of backend requests returned HTTP 5xx over the last
             5 minutes (traffic {{ printf "%.2f" $values.B.Value }} req/s). Threshold is 5% for 2 minutes.
-          runbook_url: https://github.com/Ishika555/SSED-ESE-Set-A/blob/main/README.md#q2-part-c--alerting
+          runbook_url: https://github.com/Ishika555/SSED-ESE-Set-A/blob/ese-set-a-solution/README.md#part-c--alert-rule
         data:
           # A — 5xx error rate in percent
           - refId: A

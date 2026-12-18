@@ -1,8 +1,10 @@
 """Builds docs/REPORT.md and the Word report from one list of sections + screenshots.
 Usage:  python docs/build_report.py
 """
-import pathlib
+import pathlib, re
 from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Inches, Pt, RGBColor
 
@@ -14,7 +16,9 @@ DOCX = DOCS / f"ESE-Set-A-Report-{NAME.replace(' ', '-')}-{REG}.docx"
 INFO = [
     ("Student", NAME), ("Registration number", REG),
     ("GitHub fork", "https://github.com/Ishika555/SSED-ESE-Set-A (branch ese-set-a-solution)"),
+    ("Pull request", "https://github.com/atindeRR/SSED-ESE-Set-A/pull/262"),
     ("Docker images", "docker.io/ishika555/bookstore-backend:1.0.0, docker.io/ishika555/bookstore-frontend:1.0.0"),
+    ("Docker Hub", "https://hub.docker.com/r/ishika555/bookstore-backend · https://hub.docker.com/r/ishika555/bookstore-frontend"),
     ("Application URL", "http://localhost:8081 (Ingress controller port-forward); NodePort 30081; host bookstore.local"),
     ("Prometheus / Grafana", "http://localhost:9091 · http://localhost:3001"),
     ("Cluster", "kind (Kubernetes v1.37.0), single node; namespaces bookstore and monitoring"),
@@ -120,10 +124,31 @@ SECTIONS = [
      [("q2-10-final-cluster-state.png", "Final state of the bookstore and monitoring namespaces")]),
     ("10. Submission: pull request",
      "The commits were pushed to branch ese-set-a-solution of the fork. A pull request was opened to the "
-     "instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 . Its description has the "
+     "instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 - its description has the "
      "name, roll number, deployment details, application URL and task summary.",
      [("q3-01-pull-request.png", "Pull request #262 from Ishika555:ese-set-a-solution into atindeRR:main")]),
 ]
+
+
+URL_RE = re.compile(r"https?://[^\s,)]+[^\s,).]")
+
+
+def add_linked_text(par, text, bold=False):
+    """Append text to a paragraph, turning every http(s) URL into a clickable blue hyperlink."""
+    pos = 0
+    for m in URL_RE.finditer(text):
+        if m.start() > pos:
+            par.add_run(text[pos:m.start()]).bold = bold
+        rid = par.part.relate_to(m.group(0), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+        link = OxmlElement("w:hyperlink"); link.set(qn("r:id"), rid)
+        run = OxmlElement("w:r"); rpr = OxmlElement("w:rPr")
+        color = OxmlElement("w:color"); color.set(qn("w:val"), "0563C1"); rpr.append(color)
+        u = OxmlElement("w:u"); u.set(qn("w:val"), "single"); rpr.append(u)
+        run.append(rpr); t = OxmlElement("w:t"); t.text = m.group(0); run.append(t)
+        link.append(run); par._p.append(link)
+        pos = m.end()
+    if pos < len(text):
+        par.add_run(text[pos:]).bold = bold
 
 
 def build_markdown():
@@ -166,8 +191,9 @@ def build_docx(out=DOCX, key_only=False):
     tbl = doc.add_table(rows=0, cols=2); tbl.style = "Light Grid Accent 1"
     for k, v in INFO:
         row = tbl.add_row().cells
-        row[0].text = k; row[1].text = v
+        row[0].text = k
         row[0].paragraphs[0].runs[0].bold = True
+        add_linked_text(row[1].paragraphs[0], v)
         row[0].width = Inches(1.7); row[1].width = Inches(5.3)
 
     fig = 0
@@ -175,9 +201,9 @@ def build_docx(out=DOCX, key_only=False):
         doc.add_heading(head, level=1)
         for para in intro.split("\n"):
             if para.startswith("- "):
-                doc.add_paragraph(para[2:], style="List Bullet")
+                add_linked_text(doc.add_paragraph(style="List Bullet"), para[2:])
             else:
-                doc.add_paragraph(para)
+                add_linked_text(doc.add_paragraph(), para)
         for f, cap in shots:
             if key_only and f not in KEY:
                 continue

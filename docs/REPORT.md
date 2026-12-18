@@ -5,7 +5,9 @@
 | **Student** | Ishika Sharma |
 | **Registration number** | 202401100300129 |
 | **GitHub fork** | https://github.com/Ishika555/SSED-ESE-Set-A (branch ese-set-a-solution) |
+| **Pull request** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 |
 | **Docker images** | docker.io/ishika555/bookstore-backend:1.0.0, docker.io/ishika555/bookstore-frontend:1.0.0 |
+| **Docker Hub** | https://hub.docker.com/r/ishika555/bookstore-backend · https://hub.docker.com/r/ishika555/bookstore-frontend |
 | **Application URL** | http://localhost:8081 (Ingress controller port-forward); NodePort 30081; host bookstore.local |
 | **Prometheus / Grafana** | http://localhost:9091 · http://localhost:3001 |
 | **Cluster** | kind (Kubernetes v1.37.0), single node; namespaces bookstore and monitoring |
@@ -194,7 +196,7 @@ The node in this lab is a single kind node with 4 CPUs and 3.7 GB RAM, shared wi
 
 ## 10. Submission: pull request
 
-The commits were pushed to branch ese-set-a-solution of the fork. A pull request was opened to the instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 . Its description has the name, roll number, deployment details, application URL and task summary.
+The commits were pushed to branch ese-set-a-solution of the fork. A pull request was opened to the instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/262 - its description has the name, roll number, deployment details, application URL and task summary.
 
 **Pull request #262 from Ishika555:ese-set-a-solution into atindeRR:main**
 
