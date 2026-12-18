@@ -51,7 +51,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 472, fsGroup: 472 }
       containers:
         - name: grafana
-          image: docker.io/grafana/grafana:13.4.0-distroless
+          image: docker.io/grafana/grafana:12.1.0
           ports: [{ name: http, containerPort: 3000 }]
           env:
             - name: GF_SECURITY_ADMIN_USER

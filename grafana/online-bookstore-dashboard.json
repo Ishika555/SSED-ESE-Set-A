@@ -102,7 +102,11 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "reqps",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
         },
         "overrides": []
       },
@@ -206,7 +210,11 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -415,14 +423,18 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          }
         },
         "overrides": []
       },
       "options": {
         "orientation": "horizontal",
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "showUnfilled": true,
+        "valueMode": "color",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -565,7 +577,7 @@
     {
       "id": 10,
       "title": "Deployment availability (available / desired)",
-      "type": "bargauge",
+      "type": "stat",
       "description": "Percentage of available replicas for every Deployment in the bookstore namespace.",
       "datasource": {
         "type": "prometheus",
@@ -616,12 +628,15 @@
         "overrides": []
       },
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "lcd",
+        "orientation": "auto",
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ]
+          ],
+          "values": false
         }
       }
     },

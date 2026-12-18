@@ -1,0 +1,57 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: bookstore-backend
+      folder: Online Bookstore
+      interval: 1m
+      rules:
+        - uid: bookstore-high-5xx-rate
+          title: Bookstore backend HTTP 5xx error rate above 5%
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: (sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[5m])), 0.001) * 100
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: sum(rate(http_requests_total{job="bookstore-backend"}[5m]))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: B
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                expression: ($A > 5) && ($B > 0.1)
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: math
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: '{{ printf "%.1f" $values.A.Value }}% of backend requests returned HTTP 5xx over the last 5 minutes (traffic {{ printf "%.2f" $values.B.Value }} req/s). Threshold is 5% for 2 minutes.'
+            runbook_url: https://github.com/Ishika555/SSED-ESE-Set-A/blob/main/README.md#q2-part-c--alerting
+            summary: High HTTP 5xx error rate on the Online Bookstore backend
+          labels:
+            service: bookstore-backend
+            severity: critical
+            team: bookstore
+          isPaused: false
